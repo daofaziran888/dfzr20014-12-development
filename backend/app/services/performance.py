@@ -20,6 +20,17 @@ class PerformanceService(BaseModuleService):
     ACTION_RULES = {"审定考核": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
     NEGATIVE_ACTIONS = ["撤回记录"]
 
+    @staticmethod
+    def reward_for_score(composite: float) -> str:
+        """按综合得分给出奖惩建议，复核重算回写报告时复用同一口径。"""
+        if composite >= 90:
+            return "建议续签并上调合同单价5%"
+        if composite >= 75:
+            return "维持现有合作"
+        if composite >= 60:
+            return "约谈整改，暂缓新单分配"
+        return "建议终止合作"
+
     def evaluate_carrier(self, carrier_name: str, period: str) -> dict[str, Any] | None:
         """基于运力评分和异常事件计算承运商综合性考核得分并生成报告。"""
         rating_svc = RatingService()
@@ -36,15 +47,7 @@ class PerformanceService(BaseModuleService):
         incident_penalty = min(total_incidents * 3, 30)
         composite = round(rating_score * 0.70 + (100 - incident_penalty) * 0.30, 1)
 
-        reward = ""
-        if composite >= 90:
-            reward = "建议续签并上调合同单价5%"
-        elif composite >= 75:
-            reward = "维持现有合作"
-        elif composite >= 60:
-            reward = "约谈整改，暂缓新单分配"
-        else:
-            reward = "建议终止合作"
+        reward = self.reward_for_score(composite)
 
         with store.edit(self.MODULE):
             rows = store.rows(self.MODULE)

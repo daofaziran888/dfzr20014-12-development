@@ -20,6 +20,9 @@ from app.services.contract_ship import ContractShipService
 from app.services.return_goods import ReturnGoodsService
 from app.services.performance import PerformanceService
 from app.services.urge import UrgeService
+from app.services.trust_auth import TrustAuthService
+from app.services.appeal_evidence import AppealEvidenceService
+from app.services.review_order import ReviewOrderService
 
 SERVICES: dict[str, BaseModuleService] = {
     "shipment": ShipmentService(),
@@ -40,6 +43,9 @@ SERVICES: dict[str, BaseModuleService] = {
     "return_goods": ReturnGoodsService(),
     "performance": PerformanceService(),
     "urge": UrgeService(),
+    "trust_auth": TrustAuthService(),
+    "appeal_evidence": AppealEvidenceService(),
+    "review_order": ReviewOrderService(),
 }
 
 

@@ -39,6 +39,54 @@ class RatingService(BaseModuleService):
                 return round(timely * 0.35 + intact * 0.35 + service * 0.30, 1)
         return 80.0
 
+    def composite_with_overrides(
+        self, carrier_name: str, overrides: dict[str, float]
+    ) -> float:
+        """按复核采用的更正指标覆盖准时率/完好率后重算综合分。
+
+        受理范围类佐证不直接改分数，仅在 overrides 不含数值时自然忽略。
+        未提供更正的指标沿用当前评分记录，保证重算口径与原评分一致。
+        """
+        timely = intact = service = None
+        for row in store.rows(self.MODULE):
+            if row.get("承运商") == carrier_name:
+                timely = self._safe_float(row.get("准时率", 80))
+                intact = self._safe_float(row.get("完好率", 90))
+                service = self._safe_float(row.get("服务评分", 75))
+                break
+        if timely is None:
+            timely, intact, service = 80.0, 90.0, 75.0
+        if "准时率" in overrides:
+            timely = float(overrides["准时率"])
+        if "完好率" in overrides:
+            intact = float(overrides["完好率"])
+        return round(timely * 0.35 + intact * 0.35 + service * 0.30, 1)
+
+    def apply_corrections(self, carrier_name: str, overrides: dict[str, float]) -> dict[str, Any] | None:
+        """审定重算后把更正指标正式写入评分记录（新版本，保留历史）。"""
+        for row in store.rows(self.MODULE):
+            if row.get("承运商") == carrier_name:
+                row.setdefault("历史版本", []).append(
+                    {"生效版本": row.get("生效版本"),
+                     "准时率": row.get("准时率"), "完好率": row.get("完好率")}
+                )
+                if "准时率" in overrides:
+                    row["准时率"] = str(float(overrides["准时率"]))
+                if "完好率" in overrides:
+                    row["完好率"] = str(float(overrides["完好率"]))
+                row["生效版本"] = self._bump(row.get("生效版本", "v1"))
+                row["status"] = "已确认"
+                row["pending"] = False
+                return row
+        return None
+
+    @staticmethod
+    def _bump(version: Any) -> str:
+        try:
+            return f"v{int(str(version).lstrip('v')) + 1}"
+        except ValueError:
+            return "v2"
+
     def _safe_float(self, value: Any) -> float:
         try:
             return float(value)

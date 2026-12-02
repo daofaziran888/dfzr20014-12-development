@@ -653,6 +653,114 @@ class UrgeInput(Intake):
     )
 
 
+class TrustAuthInput(Intake):
+    '承运商在受托授权中核对授权周期与授权指标，由负责人执行确认授权。'
+    field_1: str = Field(
+        alias='归属承运商',
+        min_length=1,
+    )
+    field_2: str = Field(
+        alias='受托人',
+        min_length=1,
+    )
+    field_3: str = Field(
+        alias='授权周期',
+        min_length=1,
+    )
+    field_4: str = Field(
+        alias='授权指标',
+        min_length=1,
+    )
+    field_5: str | None = Field(
+        alias='登记编号',
+        default=None,
+    )
+    field_6: str | None = Field(
+        alias='负责人',
+        default=None,
+    )
+    field_7: str | None = Field(
+        alias='生效版本',
+        default=None,
+    )
+    field_8: str | None = Field(
+        alias='备注说明',
+        default=None,
+    )
+
+
+class AppealEvidenceInput(Intake):
+    '受托人在上诉佐证中核对考核周期、指标与凭证摘要，授权有效才进入待核查。'
+    field_1: str = Field(
+        alias='归属承运商',
+        min_length=1,
+    )
+    field_2: str = Field(
+        alias='考核周期',
+        min_length=1,
+    )
+    field_3: str = Field(
+        alias='考核指标',
+        min_length=1,
+    )
+    field_4: str = Field(
+        alias='受托人',
+        min_length=1,
+    )
+    field_5: str = Field(
+        alias='凭证摘要',
+        min_length=1,
+    )
+    field_6: str | None = Field(
+        alias='授权编号',
+        default=None,
+    )
+    field_7: str | None = Field(
+        alias='更正数值',
+        default=None,
+    )
+    field_8: str | None = Field(
+        alias='备注说明',
+        default=None,
+    )
+
+
+class ReviewOrderInput(Intake):
+    '复核员在考核复核令中核对归属承运商与考核周期，由审定员执行考核审定。'
+    field_1: str = Field(
+        alias='考核周期',
+        min_length=1,
+    )
+    field_2: str = Field(
+        alias='归属承运商',
+        min_length=1,
+    )
+    field_3: str = Field(
+        alias='复核员',
+        min_length=1,
+    )
+    field_4: str = Field(
+        alias='审定员',
+        min_length=1,
+    )
+    field_5: str | None = Field(
+        alias='考核指标',
+        default=None,
+    )
+    field_6: str | None = Field(
+        alias='登记编号',
+        default=None,
+    )
+    field_7: str | None = Field(
+        alias='负责人',
+        default=None,
+    )
+    field_8: str | None = Field(
+        alias='备注说明',
+        default=None,
+    )
+
+
 PAYLOADS = {
     'shipment': ShipmentInput,
     'carrier': CarrierInput,
@@ -672,4 +780,7 @@ PAYLOADS = {
     'return_goods': ReturnGoodsInput,
     'performance': PerformanceInput,
     'urge': UrgeInput,
+    'trust_auth': TrustAuthInput,
+    'appeal_evidence': AppealEvidenceInput,
+    'review_order': ReviewOrderInput,
 }
